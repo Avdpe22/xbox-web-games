@@ -44,7 +44,8 @@ and [game30.html](game30.html) (canvas-based, missing the block entirely) and
 no `<canvas>` in the markup — the renderer creates its own `renderer.domElement`,
 which also needs `tabIndex = 0` set before it can receive focus). Game 28 is
 gamepad-only input, so it was completely unplayable from the hub until fixed.
-`game31.html` is an empty placeholder and `pictionary/game13.html` is a
+`game31.html` was an empty placeholder then (it is now Tremor Yard, which has
+the fix) and `pictionary/game13.html` is a
 TV-display companion screen with no gamepad code, so neither needed the fix.
 
 ## game30.html: file had a broader merge-corruption bug (fixed 2026-09-21)

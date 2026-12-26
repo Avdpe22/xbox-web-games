@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tremor Yard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--night:#1d1712;--panel:#2e261f;--line:#655446;--cream:#fff6e8;--soft:#dccdb9;--coral:#f0705a;--mustard:#f2b63c;--mint:#7ed3b2;--teal:#17a398;
+  font-size:clamp(15px,min(1.17vw,2.08vh),44px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--cream);font:500 1rem/1.4 Figtree,"Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,.big{font-weight:800;letter-spacing:-.015em;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:700 1rem/1.2 Figtree,"Segoe UI",system-ui,sans-serif;color:var(--cream);background:var(--panel);border:.14rem solid var(--line);border-radius:.7rem;padding:.7rem 1.1rem;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--cream)}
+button.foc,button:focus-visible{outline:.24rem solid var(--mustard);outline-offset:.16rem}
+button.go{background:var(--coral);border-color:var(--coral);color:#2a120c}
+[hidden]{display:none!important}
+.screen{position:fixed;inset:0;padding:5vh 5vw;overflow:auto}
+.dim{background:#1d1712e0}
+
+#title{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1.6rem;pointer-events:none;background:linear-gradient(90deg,#1d1712f2,#1d1712b0 28%,#1d171200 52%)}
+#title>*{pointer-events:auto}
+h1{font-family:"Dela Gothic One","Arial Black",Impact,sans-serif;font-weight:400;letter-spacing:0}
+#title h1{font-size:clamp(3rem,5.6rem,17vw)}
+#title p{font-size:1.25rem;max-width:18em;text-wrap:balance}
+.stack{display:flex;flex-direction:column;gap:.8rem;width:min(19rem,100%)}
+.stack button{font-size:1.2rem;text-align:left;padding:.8rem 1.3rem}
+
+.card{margin:auto;background:var(--panel);border-radius:1.2rem;padding:2rem 2.2rem;max-width:44rem;display:flex;flex-direction:column;gap:1.2rem}
+.screen.mid{display:flex}
+.card h2{font-size:2.3rem}
+.row{display:flex;flex-wrap:wrap;gap:.8rem}
+.steps{margin:0;padding-left:1.4em;display:grid;gap:.6rem;font-size:1.12rem}
+.status{font-weight:700;color:var(--mustard)}.status.ok{color:var(--mint)}
+.keys{display:grid;grid-template-columns:repeat(4,auto);gap:.35rem 1.4rem;align-items:center}
+.keys b{color:var(--mustard)}.keys .h{font-weight:800}
+
+#jobs{display:flex;flex-direction:column;justify-content:center;gap:1.6rem}
+#jobs header{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+#jobs h2{font-size:2.6rem}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.1rem}
+#grid button{display:flex;flex-direction:column;gap:.5rem;text-align:left;padding:1.1rem 1.2rem;min-height:12.4rem;border-radius:1rem}
+#grid .nm{font-size:1.3rem;font-weight:800}#grid .ds{font-weight:500;color:var(--soft)}#grid .pc{display:flex;gap:.3rem;margin-top:auto}#grid .pc svg{width:2.4rem;height:1.6rem}#grid .st{display:flex;justify-content:space-between;align-items:center}
+.stars{display:inline-flex;gap:.25rem}.stars svg{width:1.5rem;height:1.5rem;fill:#57493c}.stars svg.on{fill:var(--mustard)}
+
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button,#lever{pointer-events:auto}
+#brief{position:absolute;left:4vw;top:4vh;width:min(25rem,62vw);display:grid;gap:.45rem;background:#1d1712b8;border-radius:1rem;padding:1rem 1.2rem;pointer-events:auto;cursor:pointer}
+#brief h2{font-size:1.7rem;padding-right:3.4rem}
+#briefB{position:absolute;right:1.1rem;top:1.1rem;font-weight:700;color:var(--soft)}
+#brief.min{display:flex;align-items:center;gap:.8rem;width:auto;padding:.5rem .9rem;background:#1d171266;text-shadow:0 0 .4rem #000,0 0 .2rem #000}
+#brief.min h2,#brief.min #jGoal,#brief.min #jTip{display:none}#brief.min #read{font-size:1.25rem}#brief.min .bar{width:5rem;height:.5rem}#brief.min #briefB{position:static;color:var(--cream)}
+#viewB{position:absolute;left:4vw;top:42%;transform:translateY(-50%);display:grid;gap:.5rem}
+#viewB button,#nudge button{width:3.2rem;height:3.2rem;min-height:0;padding:0;display:grid;place-items:center;background:#1d171280;border-color:#fff6e855;touch-action:manipulation;-webkit-touch-callout:none}
+#zIn,#zOut{font-size:1.7rem!important}#zTop{font-size:.95rem!important}#nudge button{font-size:1.05rem}
+#nudge{position:absolute;left:4vw;bottom:4vh;display:grid;grid-template:repeat(3,2.9rem)/repeat(3,2.9rem);gap:.25rem}#nudge button{width:auto;height:auto}
+#nU{grid-area:1/2}#nL{grid-area:2/1}#nR{grid-area:2/3}#nD{grid-area:3/2}
+#acts .on{background:var(--mustard);border-color:var(--mustard);color:#1d1712}
+#read{font-size:2.3rem;font-variant-numeric:tabular-nums}
+#read small{font:700 1rem Figtree,sans-serif;color:var(--soft)}
+.bar{height:.7rem;border-radius:1rem;background:#0f0b08;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--mustard)}.bar.ok i{background:var(--mint)}
+#pauseB{position:absolute;right:4vw;top:4vh}
+#lever{position:absolute;right:4vw;top:50%;transform:translateY(-50%);width:7.6rem;text-align:center;background:#1d171299;border-radius:1rem;padding:1rem .6rem 1.4rem;touch-action:none;cursor:pointer}
+#mag{font-size:2.3rem;font-variant-numeric:tabular-nums}
+#track{position:relative;height:36vh;width:1.5rem;margin:1rem auto .8rem;border-radius:1rem;background:#0f0b08;border:.2rem solid var(--cream)}
+#fill{position:absolute;left:0;right:0;bottom:0;border-radius:1rem;background:var(--coral)}
+#knob{position:absolute;left:50%;width:4.2rem;height:1.7rem;border-radius:.6rem;background:var(--cream);transform:translate(-50%,50%);box-shadow:0 .25rem 0 #a8937a}
+#want{position:absolute;right:1.6rem;transform:translateY(50%);font-weight:800;color:var(--mint);white-space:nowrap}
+#want::after{content:"";display:inline-block;width:.9rem;height:.22rem;background:var(--mint);margin-left:.3rem;vertical-align:middle}
+#foot{position:absolute;left:4vw;right:4vw;bottom:4vh;display:flex;flex-direction:column;align-items:center;gap:.8rem}
+#tray{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;align-items:stretch}
+#tray button{display:grid;justify-items:center;gap:.15rem;width:6.9rem;padding:.5rem .3rem;font-size:.95rem}
+#tray button svg{width:3.8rem;height:2.5rem}
+#tray button.sel{background:var(--cream);color:#1d1712;border-color:var(--cream)}
+#tray button.out{opacity:.4}
+.glyph{display:inline-grid;place-items:center;min-width:1.65rem;height:1.65rem;padding:0 .35rem;border-radius:1rem;background:var(--cream);color:#1d1712;font-weight:800;font-size:.95rem}
+#tray>.glyph{align-self:center}
+#acts{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
+#acts button{display:flex;align-items:center;gap:.5rem;padding:.5rem .9rem}
+#acts .go .glyph{background:#2a120c;color:var(--cream)}
+#hold{position:absolute;left:50%;top:4vh;transform:translateX(-50%);width:min(26rem,60vw);text-align:center;display:grid;gap:.5rem;background:#1d171299;border-radius:1rem;padding:1rem 1.2rem}
+#hold .big{font-size:1.7rem}
+#toast{position:absolute;left:50%;top:23vh;transform:translateX(-50%);background:var(--cream);color:#1d1712;font-weight:700;font-size:1.1rem;padding:.6rem 1.2rem;border-radius:.8rem;max-width:80vw;text-align:center}
+#result .card{margin:auto 0}
+.tally{display:grid;grid-template-columns:1fr auto;gap:.4rem 2rem;font-size:1.15rem}.tally b{text-align:right;font-variant-numeric:tabular-nums}
+.wins{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}.wins li{display:flex;gap:.6rem;align-items:center}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:.8rem;background:var(--night)}#load h1{font-size:3.4rem}
+@media(max-height:700px){#title{gap:.9rem;padding-top:2.5vh;padding-bottom:2.5vh}.stack{gap:.55rem}.stack button{padding:.55rem 1.3rem}}
+@media(max-height:520px){   /* a phone held sideways */
+  #brief,#viewB,#nudge{left:2.5vw}#brief,#pauseB,#hold{top:2.5vh}#lever,#pauseB{right:2.5vw}#lever{width:5.4rem;top:56%;padding:.5rem .4rem 1rem}#lever #mag{font-size:1.5rem}#track{height:40vh;margin:.8rem auto .4rem}
+  #hold{left:55%;width:40vw;padding:.5rem .9rem;gap:.3rem}#hold .big{font-size:1.25rem}
+  #viewB{top:15vh;transform:none;grid-auto-flow:column}#viewB button{width:2.9rem;height:2.9rem}#nudge{bottom:2.5vh}#foot{left:11.5rem;right:7rem;bottom:2.5vh;gap:.4rem}
+  #tray{gap:.35rem}#tray button{width:4.1rem;padding:.25rem .15rem;font-size:.87rem}#tray button svg{width:2.4rem;height:1.4rem}#acts{gap:.35rem}#acts button{padding:.3rem .65rem}#acts .look{display:none}#toast{top:19vh}.card{padding:1.2rem 1.5rem}.screen{padding:3vh 4vw}
+}
+@media(max-width:820px) and (min-height:521px){
+  #grid{grid-template-columns:repeat(2,minmax(0,1fr))}#jobs{justify-content:flex-start}
+  #title{justify-content:flex-start;background:linear-gradient(#1d1712e6,#1d171280 60%,#1d171200)}#tray button{width:4.6rem;font-size:.87rem}#tray button svg{width:2.8rem;height:1.8rem}
+  #brief:not(.min){width:62vw}#hold{top:12vh;left:4vw;transform:none;width:66vw}#toast{top:27vh}#brief .tipline{display:none}#nudge{bottom:calc(4vh + 14.8rem)}#viewB{top:auto;transform:none;bottom:calc(4vh + 24.6rem)}#acts .look{display:none}#lever{width:5.9rem;top:44%;font-size:.9rem;padding-inline:.3rem}#want{font-size:.9rem;right:1.4rem}#want::after{width:.5rem}#knob{width:3.6rem}#track{height:26vh}
+  .keys{grid-template-columns:auto auto}.card{padding:1.3rem}
+}
+/* Opened from the hub: its Exit button sits in the top right corner, so keep Menu below it */
+.in-hub #pauseB{top:calc(74px + .6rem)}
+@media(max-height:520px){.in-hub #pauseB{top:28px;right:252px}}
+@media(max-width:820px) and (min-height:521px){.in-hub #brief{top:calc(74px + .6rem)}.in-hub #hold{top:16vh}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Toy shake platform on a wooden table"></canvas>
+
+<section id="title" class="screen" hidden>
+  <h1>Tremor<br>Yard</h1>
+  <p>Build it on the shake platform. Push the lever. See what stands.</p>
+  <div class="stack">
+    <button class="go" id="bPlay">Play the jobs</button>
+    <button id="bFree">Free build</button>
+    <button id="bCtl">Controls and Xbox setup</button>
+    <button id="bFull">Full screen</button>
+    <button id="bSound">Sound: on</button>
+  </div>
+</section>
+
+<section id="setup" class="screen mid dim" hidden>
+  <div class="card">
+    <h2>Controls</h2>
+    <div id="xboxHelp">
+      <p style="margin-bottom:.7rem">On an Xbox, Edge first uses the controller as a mouse pointer. Switch it over:</p>
+      <ol class="steps">
+        <li>Hold the <b>Menu</b> button (three lines) until a small menu opens.</li>
+        <li>Pick <b>Use game controls</b> and press A.</li>
+        <li>Press A again here. Hold Menu any time to switch back.</li>
+      </ol>
+    </div>
+    <p id="padState" class="status" role="status">No controller seen yet. The pointer works for everything too.</p>
+    <div class="row"><button class="go" id="bSetupGo">Carry on</button></div>
+    <div class="keys" id="keyTable"></div>
+  </div>
+</section>
+
+<section id="jobs" class="screen dim" hidden>
+  <header><h2>Pick a job</h2><button id="bJobsBack" data-back>Back</button></header>
+  <div id="grid"></div>
+</section>
+
+<div id="hud" hidden>
+  <div id="brief" role="button" aria-label="Job panel, tap to shrink or open">
+    <span id="briefB">Hide</span>
+    <h2 id="jName"></h2>
+    <p id="jGoal"></p>
+    <div id="read" class="big"></div>
+    <div class="bar" id="hBar"><i></i></div>
+    <p id="jTip" class="tipline" style="color:var(--soft)"></p>
+  </div>
+  <button id="pauseB">Menu</button>
+  <div id="viewB"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">&minus;</button><button id="zTop" aria-label="Look from above">Top</button></div>
+  <div id="nudge"><button id="nU" aria-label="Nudge away">▲</button><button id="nL" aria-label="Nudge left">◀</button><button id="nR" aria-label="Nudge right">▶</button><button id="nD" aria-label="Nudge closer">▼</button></div>
+  <div id="hold" hidden><div class="big" id="holdT"></div><div class="bar"><i></i></div><p id="holdS"></p></div>
+  <div id="lever" role="slider" aria-label="Shake magnitude" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+    <div class="big" id="mag">0.0</div><div>Magnitude</div>
+    <div id="track"><div id="fill"></div><div id="want"></div><div id="knob"></div></div>
+  </div>
+  <div id="foot"><div id="tray"></div><div id="acts"></div></div>
+  <div id="toast" role="status" hidden></div>
+</div>
+
+<section id="pause" class="screen mid dim" hidden>
+  <div class="card" style="width:26rem">
+    <h2>Paused</h2>
+    <div class="stack" style="width:100%">
+      <button class="go" id="bResume" data-back>Keep building</button>
+      <button id="bClear">Clear the platform</button>
+      <button id="bPanel">Job panel: small</button>
+      <button id="bPCtl">Controls and Xbox setup</button>
+      <button id="bPSound">Sound: on</button>
+      <button id="bPJobs">Pick another job</button>
+      <button id="bPTitle">Title screen</button>
+    </div>
+  </div>
+</section>
+
+<section id="result" class="screen mid" hidden>
+  <div class="card" style="width:34rem">
+    <h2 id="rHead"></h2>
+    <p id="rText"></p>
+    <ul class="wins" id="rWins"></ul>
+    <div class="tally" id="rTally"></div>
+    <div class="row" id="rBtns"></div>
+  </div>
+</section>
+
+<div id="load"><h1>Tremor Yard</h1><p id="loadT">Tipping out the pieces…</p></div>
+
+<script>
+const canvas = document.getElementById('view');
+canvas.tabIndex = 0;
+canvas.style.outline = 'none';
+// Xbox Edge (console browser) only exposes the Gamepad API to the currently
+// focused document, and focus can be lost when loaded inside the hub's
+// iframe -- pull focus onto this game whenever we get a chance to.
+// A menu button that already has focus keeps it.
+function ensureGameFocus() { window.focus(); if (document.activeElement === document.body) canvas.focus({ preventScroll: true }); }
+ensureGameFocus();
+window.addEventListener('load', ensureGameFocus);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ensureGameFocus(); });
+window.addEventListener('gamepadconnected', ensureGameFocus);
+if (window.parent !== window) document.documentElement.classList.add('in-hub');
+
+/* Scripts load in order; the sizes (in MB) are only for the progress line. */
+(function () {
+  const list = [['vendor/three.js', 0.7], ['vendor/rapier.js', 2.1], ['sim.js', 0.1], ['sound.js', 0.1], ['assets/meshes.js', 0.6], ['assets/env.js', 0.7], ['assets/room.js', 0.7], ['assets/wood.js', 2.6], ['assets/wood_n.js', 0.9], ['assets/wood_r.js', 0.5], ['assets/plastic.js', 0.7], ['scene.js', 0.1], ['game.js', 0.1]];
+  const say = document.getElementById('loadT'), all = list.reduce((n, l) => n + l[1], 0); let got = 0;
+  for (const [src, mb] of list) { const s = document.createElement('script'); s.src = 'tremoryard/' + src; s.async = false;
+    s.onload = () => { got += mb; if (say.isConnected && !window.TY_FAIL) say.textContent = got < all - 0.15 ? 'Tipping out the pieces: ' + Math.round(got / all * 100) + '%' : 'Letting the light in…'; };
+    s.onerror = () => { window.TY_FAIL = 1; say.textContent = 'Part of the game did not load. Check the connection and reload the page.'; }; document.body.append(s); }
+})();
+</script>
+</body>
+</html>

@@ -24,6 +24,7 @@ A small static web project that mimics an Xbox-style game hub. It hosts a dashbo
 | [pictionary/game13.html](pictionary/game13.html) | Pictionary | Phone-controlled drawing game |
 | [game14.html](game14.html) | Dragon vs Knights | Arcade, Vs, and Continuous modes |
 | [game15.html](game15.html) | Robot Wars | Bot battle game |
+| [game31.html](game31.html) | Tremor Yard | Stack pieces on a shake platform, then raise the magnitude (3D; its scripts and models are in `tremoryard/`) |
 
 New games are registered as a `.game-card` block in [index.html](index.html); the card's `onclick` calls `launchGame('gameN.html')`, which points the overlay iframe at that file.
 
